@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wax Figure Portrait Lighting &amp; Specular Sheen Planner | Open-Source Kit</title>
+  <meta name="description" content="Interactive browser lighting calculator, subsurface-scattering sheen estimator, and MCP JSON-RPC builder for wax figure portrait workflows.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://codebyjj.github.io/wax-figure-lighting-kit/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Wax Figure Lighting Kit",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web, Node.js",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://codebyjj.github.io/wax-figure-lighting-kit/",
+    "codeRepository": "https://github.com/CodeByJJ/wax-figure-lighting-kit",
+    "description": "Zero-dependency gallery lighting spec compiler and interactive specular sheen studio for wax figure portrait workflows."
+  }
+  </script>
+  <style>
+    :root { --bg: #0f1115; --card: #181c24; --line: #2a3140; --fg: #eef2f8; --muted: #9aa6bc; --accent: #f2b866; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); margin: 0 0 12px; letter-spacing: -0.02em; }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .lead { color: var(--muted); max-width: 72ch; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 4px; }
+    input, select { width: 100%; background: #10141c; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font-size: 0.95rem; }
+    canvas { width: 100%; height: 220px; border-radius: 10px; border: 1px solid var(--line); display: block; background: #0a0c10; }
+    pre { background: #0b0e14; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 0.82rem; color: #dbe6ff; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .pill { background: #111622; border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; }
+    button { margin-top: 12px; background: var(--accent); color: #15120d; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Wax Figure Portrait Lighting &amp; Specular Sheen Studio</h1>
+    <p class="lead">
+      Plan museum gallery Kelvin ratios, subsurface-scattering (SSS) depth, and specular highlight sheen before running your
+      <a href="https://www.kavel.ai/image/ai-wax-figure-filter">wax figure</a> portrait prompt.
+      Kavel is a free AI video generator and AI image generator — 4K clips with sound, and images you can run without an account or a card.
+    </p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Gallery Optics Controls</h2>
+        <label for="preset">Lighting Preset</label>
+        <select id="preset">
+          <option value="museum_spot">Museum Hall Overhead Spot (3200K / 85mm)</option>
+          <option value="red_carpet_flash">Red Carpet Direct Flash (5400K / 50mm)</option>
+          <option value="atelier_northlight">Sculptor Atelier North Window (5800K / 105mm)</option>
+        </select>
+
+        <label for="subject">Portrait Subject</label>
+        <input id="subject" value="standing violinist in velvet jacket">
+
+        <label for="roughness">Specular Roughness: <span id="roughVal">0.28</span></label>
+        <input id="roughness" type="range" min="0.14" max="0.55" step="0.01" value="0.28">
+
+        <label for="sss">Subsurface Scattering Depth (mm): <span id="sssVal">2.4</span></label>
+        <input id="sss" type="range" min="1.0" max="3.5" step="0.1" value="2.4">
+
+        <label for="ratio">Key-to-Fill Ratio: <span id="ratioVal">3.5</span>:1</label>
+        <input id="ratio" type="range" min="1.2" max="5.0" step="0.1" value="3.5">
+
+        <div class="pill-row">
+          <span class="pill">Sheen Index: <strong id="sheenScore">77.9</strong>/100</span>
+          <span class="pill">Output: <strong id="aspectLabel">3:4</strong></span>
+        </div>
+        <button id="copyBtn" type="button">Copy Prompt + MCP JSON</button>
+      </section>
+
+      <section class="card">
+        <h2>2. Live Cast-Wax Surface Preview</h2>
+        <canvas id="preview" width="520" height="220" aria-label="Interactive cast-wax sphere highlight preview"></canvas>
+        <p class="lead" style="margin-top:12px;font-size:0.88rem;">
+          Simulated cast-wax specular lobe, warm subsurface rim scatter, and fixed acrylic eye catchlight for the
+          <a href="https://www.kavel.ai/image/ai-wax-figure-filter">wax figure</a> filter workflow.
+        </p>
+        <pre id="output"></pre>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:20px;">
+      <h2>Reference Endpoints &amp; Open-Source Ecosystem</h2>
+      <p>
+        Run the browser <a href="https://www.kavel.ai/image/ai-wax-figure-filter">wax figure</a> tool online without sign-up, or inspect the CLI &amp; unit tests in the open-source repository.
+      </p>
+      <ul>
+        <li>Homepage: <a href="https://www.kavel.ai/">https://www.kavel.ai/</a></li>
+        <li>Image generator hub: <a href="https://www.kavel.ai/image">https://www.kavel.ai/image</a></li>
+        <li>Hosted Streamable HTTP MCP endpoint: <a href="https://www.kavel.ai/api/mcp">https://www.kavel.ai/api/mcp</a></li>
+        <li>Machine-readable site index: <a href="https://www.kavel.ai/llms.txt">https://www.kavel.ai/llms.txt</a></li>
+        <li>Source code &amp; Node.js CLI: <a href="https://github.com/CodeByJJ/wax-figure-lighting-kit">https://github.com/CodeByJJ/wax-figure-lighting-kit</a></li>
+        <li>Sublime public library profile: <a href="https://sublime.app/kavel">https://sublime.app/kavel</a></li>
+        <li>Upstream forge profile: <a href="https://upstream.codes/kavelstudio">https://upstream.codes/kavelstudio</a></li>
+        <li>Mininote technical notespace: <a href="https://kavelstudio.mininote.ink/">https://kavelstudio.mininote.ink/</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      MIT Licensed open-source studio by CodeByJJ. Runs 100% locally in your browser with zero external requests.
+    </footer>
+  </main>
+
+  <script>
+    const PRESETS = {
+      museum_spot: { r: 0.28, sss: 2.4, ratio: 3.5, keyK: 3200, fillK: 4800, lens: 85, backdrop: 'velvet stanchion rope and matte charcoal gallery wall' },
+      red_carpet_flash: { r: 0.22, sss: 1.9, ratio: 2.2, keyK: 5400, fillK: 4200, lens: 50, backdrop: 'step-and-repeat photo wall with warm tungsten hall spill' },
+      atelier_northlight: { r: 0.34, sss: 2.9, ratio: 1.8, keyK: 5800, fillK: 5200, lens: 105, backdrop: 'plaster mold shelves and muted stone workshop background' }
+    };
+    const elPreset = document.getElementById('preset');
+    const elSubject = document.getElementById('subject');
+    const elRough = document.getElementById('roughness');
+    const elSss = document.getElementById('sss');
+    const elRatio = document.getElementById('ratio');
+    const canvas = document.getElementById('preview');
+    const ctx = canvas.getContext('2d');
+
+    function render() {
+      const p = PRESETS[elPreset.value];
+      const r = parseFloat(elRough.value);
+      const sss = parseFloat(elSss.value);
+      const ratio = parseFloat(elRatio.value);
+      document.getElementById('roughVal').textContent = r.toFixed(2);
+      document.getElementById('sssVal').textContent = sss.toFixed(1);
+      document.getElementById('ratioVal').textContent = ratio.toFixed(1);
+
+      const sheen = Math.round(((1 - r) * 55 + Math.min(sss / 3.5, 1) * 30 + Math.min(ratio / 5, 1) * 15) * 10) / 10;
+      document.getElementById('sheenScore').textContent = sheen.toFixed(1);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bg.addColorStop(0, '#12151d');
+      bg.addColorStop(1, '#080a0f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width * 0.5, cy = canvas.height * 0.52, rad = 76;
+      const wax = ctx.createRadialGradient(cx - 24, cy - 26, 8, cx, cy, rad);
+      wax.addColorStop(0, '#fde7cf');
+      wax.addColorStop(0.55, `rgb(${Math.round(218 + sss * 8)}, ${Math.round(164 + sss * 5)}, ${Math.round(128 + sss * 3)})`);
+      wax.addColorStop(1, '#4c3227');
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fillStyle = wax;
+      ctx.fill();
+
+      const specRad = Math.max(8, r * 70);
+      const spec = ctx.createRadialGradient(cx - 28, cy - 28, 1, cx - 28, cy - 28, specRad);
+      spec.addColorStop(0, `rgba(255,250,240,${Math.min(0.95, 1.05 - r)})`);
+      spec.addColorStop(1, 'rgba(255,250,240,0)');
+      ctx.beginPath();
+      ctx.arc(cx - 28, cy - 28, specRad, 0, Math.PI * 2);
+      ctx.fillStyle = spec;
+      ctx.fill();
+
+      const specJson = {
+        preset: elPreset.value,
+        sheenIndex: sheen,
+        prompt: `Museum waxwork photograph of ${elSubject.value || 'portrait subject'}, cast-wax skin with faint sheen (roughness ${r.toFixed(2)}, SSS ${sss.toFixed(1)}mm), fixed glass-eye catchlight, hair punched strand by strand, ${p.keyK}K key / ${p.fillK}K fill (${ratio.toFixed(1)}:1), ${p.lens}mm lens against ${p.backdrop}.`,
+        mcpEndpoint: 'https://www.kavel.ai/api/mcp',
+        tool: 'find_kavel_tool'
+      };
+      document.getElementById('output').textContent = JSON.stringify(specJson, null, 2);
+    }
+
+    elPreset.addEventListener('change', () => {
+      const p = PRESETS[elPreset.value];
+      elRough.value = p.r;
+      elSss.value = p.sss;
+      elRatio.value = p.ratio;
+      render();
+    });
+    [elSubject, elRough, elSss, elRatio].forEach((el) => el.addEventListener('input', render));
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('output').textContent);
+    });
+    render();
+  </script>
+</body>
+</html>

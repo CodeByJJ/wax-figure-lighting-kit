@@ -1,0 +1,29 @@
+{
+  "name": "wax-figure-lighting-kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency gallery lighting spec compiler, subsurface-scattering ratio estimator, and MCP prompt helper for wax figure portrait workflows.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "wax-lighting": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "wax-figure",
+    "portrait-lighting",
+    "subsurface-scattering",
+    "mcp",
+    "prompt-engineering",
+    "ai-image"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodeByJJ/wax-figure-lighting-kit.git"
+  },
+  "homepage": "https://codebyjj.github.io/wax-figure-lighting-kit/"
+}
